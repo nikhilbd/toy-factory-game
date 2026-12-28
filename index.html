@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToyCraft Factory — Kids Toy Workshop &amp; Economics Game</title>
+  <meta name="description" content="Build custom toys step-by-step, sell them to happy customers, buy raw materials in bulk, and learn real economics for ages 5-10!">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div id="app-root" class="app-shell">
+    <!-- Top Workshop Awning & HUD -->
+    <header class="workshop-header">
+      <div class="awning-stripes" aria-hidden="true"></div>
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">🏭</div>
+          <div>
+            <div class="brand-title-row">
+              <h1>ToyCraft Factory</h1>
+              <span id="hud-rank" class="rank-pill">🔧 Garage Tinkerer</span>
+            </div>
+            <p class="brand-sub">Build toys step-by-step, sell for profit &amp; grow your workshop!</p>
+          </div>
+        </div>
+
+        <div class="hud-stats" aria-label="Factory Stats">
+          <div class="cash-pill" title="Your cash on hand">
+            <span class="cash-coin" aria-hidden="true">🪙</span>
+            <span id="hud-cash" class="cash-amount">$6</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">Day</span>
+            <strong id="hud-day">1</strong>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-label">Sold</span>
+            <strong id="hud-sold">0</strong>
+          </div>
+          <div class="stat-chip stat-profit">
+            <span class="stat-label">Profit</span>
+            <strong id="hud-profit">$0</strong>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btn-mode-toggle" class="btn-pill btn-mode" data-action="toggle-mode" title="Switch between Ages 5-7 and Ages 8-10">
+            🌱 Ages 5–7
+          </button>
+          <button type="button" id="btn-money-book" class="btn-pill btn-gold" data-action="open-money-book">
+            📊 Money Book <span id="hud-badge-count" class="mini-count">0/8</span>
+          </button>
+          <button type="button" id="btn-sound" class="btn-pill btn-ghost" data-action="toggle-sound" aria-label="Toggle sound">
+            🔊 Sound
+          </button>
+          <button type="button" id="btn-reset" class="btn-pill btn-subtle" data-action="open-reset" title="Start a fresh factory">
+            🔄 New
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Town Toy News & Waiting Customers Strip -->
+    <section id="news-banner" class="news-banner" aria-label="Daily Toy News"></section>
+
+    <!-- Recycle Grant Safety Net (only shown if player is completely stuck) -->
+    <section id="grant-banner" class="grant-banner" hidden aria-live="polite"></section>
+
+    <!-- Live Feedback Toast -->
+    <div id="toast-bar" class="toast-bar" aria-live="polite"></div>
+
+    <!-- 3 Big Factory Room Tabs -->
+    <nav id="room-tabs" class="room-tabs" aria-label="Factory Rooms"></nav>
+
+    <!-- Active Room Stage -->
+    <main id="room-content" class="room-content"></main>
+
+    <!-- Modal 1: Money Book & Econ Badges -->
+    <div id="modal-money-book" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Money Book and Economics Badges" hidden>
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h2>📊 My Money Book &amp; Econ Badges</h2>
+            <p class="modal-sub">Every dollar you earn minus the parts you used equals your Profit!</p>
+          </div>
+          <button type="button" class="btn-icon-close" data-action="close-modals" aria-label="Close">✕</button>
+        </div>
+        <div id="money-book-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Modal 2: End-of-Day Factory Report -->
+    <div id="modal-day-summary" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="End of Day Report" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="day-summary-title">🌙 End of Day 1 Report!</h2>
+            <p class="modal-sub">Great work at the workshop today!</p>
+          </div>
+        </div>
+        <div id="day-summary-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Modal 3: New Factory / Mode Picker -->
+    <div id="modal-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Start a New Factory" hidden>
+      <div class="modal-card modal-compact">
+        <div class="modal-header">
+          <div>
+            <h2>🏭 Start a Fresh Factory?</h2>
+            <p class="modal-sub">Pick your play style! (Your current progress will reset.)</p>
+          </div>
+          <button type="button" class="btn-icon-close" data-action="close-modals" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body reset-choices">
+          <button type="button" class="reset-mode-card junior" data-action="confirm-reset" data-mode="junior">
+            <span class="reset-emoji">🌱</span>
+            <div>
+              <strong>Junior Maker (Ages 5–7)</strong>
+              <p>One-tap friendly selling, visual coin helpers, no haggling stress, and hands-on toy crafting!</p>
+            </div>
+          </button>
+          <button type="button" class="reset-mode-card tycoon" data-action="confirm-reset" data-mode="tycoon">
+            <span class="reset-emoji">🚀</span>
+            <div>
+              <strong>Toy Tycoon (Ages 8–10)</strong>
+              <p>3-tier price setting, friendly customer haggling, bigger Hot Toy demand bonuses, and profit strategy!</p>
+            </div>
+          </button>
+          <button type="button" class="btn-pill btn-subtle btn-full" data-action="close-modals">
+            Keep Playing Current Factory
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="econ_engine.js"></script>
+  <script src="toy_svg.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
